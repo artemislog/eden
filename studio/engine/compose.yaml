@@ -1,0 +1,38 @@
+# E.D.E.N. Studio engine（ComfyUI）。E.D.E.N. が必要なときに `docker compose up -d` で起こし、使い終えたらVRAMを返させる。
+# ポートはこのPCの中（127.0.0.1）だけに開く。
+name: eden-public-studio
+services:
+  engine:
+    build: .
+    image: eden-public-studio-engine:3.0
+    ports:
+      - "127.0.0.1:8288:8188"
+    volumes:
+      - models:/opt/comfyui/models
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+    restart: "no"
+    stop_grace_period: 5s
+  # 人物の LoRA を学習するときだけ起こす（docker compose run --rm -T trainer）。モデル置き場は作画エンジンと共有。
+  trainer:
+    build: ./trainer
+    image: eden-public-studio-trainer:3.1
+    profiles: ["train"]
+    volumes:
+      - models:/models
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+volumes:
+  models:
+    name: eden-public-studio-models
+    external: true   # Setup-EDEN.ps1 が先に作る（モデルはイメージと別に残す）

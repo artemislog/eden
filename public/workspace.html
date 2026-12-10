@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>E.D.E.N. / Shared workspace preview</title><link rel="stylesheet" href="/workspace.css"><script type="module" src="/workspace.mjs"></script></head>
+<body><nav class="workspace-navigation" aria-label="画面移動"><a class="back-to-chat" href="/">← 会話画面へ戻る</a></nav><header><div><small>EXECUTIVE DASHBOARD &amp; ENVIRONMENT NETWORK</small><h1>E.D.E.N. <span>会話と共有事項</span></h1></div><strong class="badge">独立試作 / STUB</strong></header>
+<p class="boundary">このPCの試作プロセス内で共有。再起動で消去されます。スマホ公開・端末間同期は未接続です。実推論・CLIジョブは実行しません。</p>
+<p id="status" role="status" aria-live="polite"></p>
+<main><section aria-labelledby="dialogue-heading"><h2 id="dialogue-heading">会話入力</h2><div id="messages" role="log" aria-live="polite"></div>
+<form id="chat"><label for="text">メッセージ</label><textarea id="text" maxlength="6000" rows="4" required placeholder="目的を整理して、次の作業につなげる"></textarea>
+<div class="controls"><label>処理<select id="kind"><option value="conversation">会話 / ローカルLLM</option><option value="heavy">重い処理 / 契約CLI</option></select></label><label id="provider-label" hidden>実行先<select id="provider"><option value="codex">Codex（優先）</option><option value="claude">Claude Code（補助・手動）</option></select></label><button id="send">スタブで送信</button></div></form>
+<p id="plan" class="muted">実行先: Ollama / 未接続。認証・契約枠・追加課金の確認待ち。</p></section>
+<aside><section><h2>目的・決定・タスク・成果物</h2><p class="muted">同じローカル試作の画面間で共有。会話と実行の共通データ契約です。</p><form id="entry-form"><label for="entry-kind">項目</label><select id="entry-kind"><option value="purpose">目的</option><option value="decision">決定</option><option value="task">タスク</option><option value="artifact">成果物</option></select><label for="entry-text">本文（成果物は名前や保存場所）</label><textarea id="entry-text" maxlength="2000" rows="3" required></textarea><button>追加</button></form><ul id="entries"></ul><p id="entry-count" class="muted"></p></section>
+<section><h2>dot / ChatGPTを開く</h2><p class="muted">正規会話URLを自分で設定します。URLの実在・権限は未検証です。別タブで開きます。</p><form id="dot-form"><label for="dot-url">https://chatgpt.com/c/…</label><input id="dot-url" type="url" autocomplete="off" placeholder="未設定"><button>URLを保存</button></form><a id="dot-open" target="_blank" rel="noopener noreferrer" hidden>ChatGPTの会話を開く ↗</a><p id="dot-state" class="muted">未設定</p></section>
+<section><h2>試作データ</h2><button id="clear" class="danger">共有事項・会話・dot設定を消去</button></section></aside></main>
+<dialog id="clear-confirm" aria-labelledby="clear-heading"><h2 id="clear-heading">試作データを消去しますか？</h2><p>共有事項・会話・dot設定をすべて消去します。</p><button id="cancel-clear">戻る</button><button id="confirm-clear" class="danger">すべて消去する</button></dialog></body></html>

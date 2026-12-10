@@ -1,0 +1,12 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { encodeProjectZip,decodeProjectZip } from '../public/project-zip.mjs';
+import { mangaImport,mangaExport,mangaImage,mangaPurgeSecret } from '../manga.mjs';
+const key='0000000000000001';
+const png='iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aY4cAAAAASUVORK5CYII=';
+const archive=()=>({app:'E.D.E.N.',version:1,kind:'manga',project:{title:'archive test',idea:'context',logline:'a',characters:[],pages:[{id:key,balloons:[],panels:[{id:key,desc:'test',chars:[],dialogue:[],image:key,history:[key]}]}],settings:{quality:'final',tone:'grey',mono:false}},images:{[key]:png}});
+test('ZIP roundtrip unicode',()=>{const a=archive();a.project.title='漫画';assert.deepEqual(decodeProjectZip(encodeProjectZip(a)),a);});
+test('ZIP CRC corruption rejected',()=>{const b=encodeProjectZip(archive());b[70]^=1;assert.throws(()=>decodeProjectZip(b));});
+test('ZIP traversal, trailing bytes, compressed, secret key rejected',()=>{const b=encodeProjectZip(archive());for(const at of [30,8,6]){const x=b.slice();x[at]^=1;assert.throws(()=>decodeProjectZip(x));}assert.throws(()=>decodeProjectZip(new Uint8Array([...b,0])));assert.throws(()=>encodeProjectZip({...archive(),apiKey:'not allowed'}));});
+test('secret manga roundtrip uses fresh IDs and actual PNG',async()=>{const first=await mangaImport(archive(),true);assert.equal(first.project.secret,true);const out=await mangaExport(first.project.id);const second=await mangaImport(decodeProjectZip(encodeProjectZip(out.archive)),true);assert.notEqual(first.project.id,second.project.id);assert.notEqual(first.project.pages[0].panels[0].image,second.project.pages[0].panels[0].image);const image=await mangaImage(second.project.id,second.project.pages[0].panels[0].image);assert.equal(image.toString('base64'),png);assert.equal(out.archive.project.idea,'context');assert.equal('secret' in out.archive.project,false);});
+test('missing image and invalid PNG reject before writes',async()=>{let a=archive();a.images={};await assert.rejects(mangaImport(a,true));a=archive();a.images[key]='YWJjZA==';await assert.rejects(mangaImport(a,true));a=archive();a.images['../bad']=png;await assert.rejects(mangaImport(a,true));});

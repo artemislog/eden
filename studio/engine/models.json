@@ -1,0 +1,33 @@
+{
+  "note": "E.D.E.N. Studio のモデル一覧。fetch_models.py が、無いものだけ取得し、sha256 で確かめる。dest は ComfyUI の models フォルダからの相対パス。",
+  "sets": {
+    "manga": "漫画の作画（必須）: 線画に強いアニメ系SDXL、なぞり・ポーズ・部分描き直し、画風と人物の参照、清書の拡大",
+    "edit": "言葉で直す（任意・約12GB）: FLUX.1 Kontext dev（非商用ライセンス）"
+  },
+  "models": [
+    { "set": "manga", "dest": "checkpoints/NoobAI-XL-v1.1.safetensors", "size": 7105349958, "sha256": "6681e8e4b134c81f16533acedb0d406d7e5e366e1624b4105178c64d00b05d51",
+      "url": "https://huggingface.co/Laxhar/noobai-XL-1.1/resolve/main/NoobAI-XL-v1.1.safetensors", "license": "fair-ai-public-license-1.0-sd", "role": "作画の本体（アニメ・漫画の線と構図に強いSDXL）" },
+    { "set": "manga", "dest": "controlnet/controlnet-union-sdxl-promax.safetensors", "size": 2513342408, "sha256": "9fae2e50cb431bfcbe05822b59ec2228df545ef27f711dea8949e9f4ed9f7cdc",
+      "url": "https://huggingface.co/xinsir/controlnet-union-sdxl-1.0/resolve/main/diffusion_pytorch_model_promax.safetensors", "license": "apache-2.0", "role": "なぞり（線画・輪郭）・ポーズ・奥行き・部分描き直しを1つで" },
+    { "set": "manga", "dest": "ipadapter/ip-adapter-plus_sdxl_vit-h.safetensors", "size": 847517512, "sha256": "3f5062b8400c94b7159665b21ba5c62acdcd7682262743d7f2aefedef00e6581",
+      "url": "https://huggingface.co/h94/IP-Adapter/resolve/main/sdxl_models/ip-adapter-plus_sdxl_vit-h.safetensors", "license": "apache-2.0", "role": "参考の絵から画風・人物を写す" },
+    { "set": "manga", "dest": "clip_vision/CLIP-ViT-H-14-laion2B-s32B-b79K.safetensors", "size": 2528373448, "sha256": "6ca9667da1ca9e0b0f75e46bb030f7e011f44f86cbfb8d5a36590fcd7507b030",
+      "url": "https://huggingface.co/h94/IP-Adapter/resolve/main/models/image_encoder/model.safetensors", "license": "mit", "role": "IP-Adapter が絵を読むための目" },
+    { "set": "manga", "dest": "inpaint/fooocus_inpaint_head.pth", "size": 52602, "sha256": "32f7f838e0c6d8f13437ba8411e77a4688d77a2e34df8857e4ef4d51f6b97692",
+      "url": "https://huggingface.co/lllyasviel/fooocus_inpaint/resolve/main/fooocus_inpaint_head.pth", "license": "apache-2.0", "role": "部分描き直し（Fooocus inpaint）" },
+    { "set": "manga", "dest": "inpaint/inpaint_v26.fooocus.patch", "size": 1323362033, "sha256": "f8657a025104e22d70f9c060635d8e8c2196f433871a2f68dc40abd2171f0d59",
+      "url": "https://huggingface.co/lllyasviel/fooocus_inpaint/resolve/main/inpaint_v26.fooocus.patch", "license": "apache-2.0", "role": "部分描き直し（Fooocus inpaint）" },
+    { "set": "manga", "dest": "inpaint/big-lama.pt", "size": 205669692, "sha256": "344c77bbcb158f17dd143070d1e789f38a66c04202311ae3a258ef66667a9ea9",
+      "url": "https://github.com/Sanster/models/releases/download/add_big_lama/big-lama.pt", "license": "apache-2.0", "role": "物を消す（LaMa）" },
+    { "set": "manga", "dest": "upscale_models/RealESRGAN_x4plus_anime_6B.pth", "size": 17938799, "sha256": "f872d837d3c90ed2e05227bed711af5671a6fd1c9f7d7e91c911a61f155e99da",
+      "url": "https://github.com/xinntao/Real-ESRGAN/releases/download/v0.2.2.4/RealESRGAN_x4plus_anime_6B.pth", "license": "bsd-3-clause", "role": "清書の拡大（線を崩さずに解像度を上げる）" },
+    { "set": "edit", "dest": "unet/flux1-kontext-dev-Q4_K_M.gguf", "size": 6931817760, "sha256": "ebd4e92c44c47f104ad64e4353692f37addf06eb99420c9b459334d871c8b750",
+      "url": "https://huggingface.co/QuantStack/FLUX.1-Kontext-dev-GGUF/resolve/main/flux1-kontext-dev-Q4_K_M.gguf", "license": "flux-1-dev-non-commercial", "role": "言葉で直す（表情・持ち物・背景など）" },
+    { "set": "edit", "dest": "text_encoders/t5xxl_fp8_e4m3fn_scaled.safetensors", "size": 5157348688, "sha256": "a498f0485dc9536735258018417c3fd7758dc3bccc0a645feaa472b34955557a",
+      "url": "https://huggingface.co/comfyanonymous/flux_text_encoders/resolve/main/t5xxl_fp8_e4m3fn_scaled.safetensors", "license": "apache-2.0", "role": "Kontext の文章理解" },
+    { "set": "edit", "dest": "text_encoders/clip_l.safetensors", "size": 246144152, "sha256": "660c6f5b1abae9dc498ac2d21e1347d2abdb0cf6c0c0c8576cd796491d9a6cdd",
+      "url": "https://huggingface.co/comfyanonymous/flux_text_encoders/resolve/main/clip_l.safetensors", "license": "mit", "role": "Kontext の文章理解" },
+    { "set": "edit", "dest": "vae/ae.safetensors", "size": 335304388, "sha256": "afc8e28272cd15db3919bacdb6918ce9c1ed22e96cb12c4d5ed0fba823529e38",
+      "url": "https://huggingface.co/Comfy-Org/Lumina_Image_2.0_Repackaged/resolve/main/split_files/vae/ae.safetensors", "license": "flux-1-dev-non-commercial", "role": "Kontext の絵の復元" }
+  ]
+}

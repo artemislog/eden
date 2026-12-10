@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ja" data-mode="jarvis">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#04070e"><title>E.D.E.N. — JARVIS</title><meta name="description" content="Executive Dashboard &amp; Environment Network。ジャービス・ラファエル・シエルと、ラファエルが従えるエージェントたち。PC内で動く専用AI環境。"><link rel="icon" href="/favicon.svg"><link rel="stylesheet" href="/style.css"><script src="/app.js" type="module"></script></head>
+<body class="booting"><nav aria-label="個人用会話"><a href="/companions.html">シエルの会話ルーム — 人格と資料を設定</a></nav>
+<link rel="stylesheet" href="/music.css">
+<div class="shell">
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="E.D.E.N. ホーム"><span class="brand-word">E.D.E.N.</span><small>Executive Dashboard &amp; Environment Network</small></a>
+    <div class="topbar-status">
+      <span class="chip" id="secre利用者p" hidden>シークレット中 · 記録なし</span>
+      <span class="chip" id="ne利用者p" hidden>オフライン</span>
+      <span class="connection"><i id="connection-dot"></i><span id="connection-label">接続を確認中</span></span>
+      <time id="clock"></time>
+    </div>
+    <nav class="topbar-actions" aria-label="操作">
+      <template data-eden-workspace-entry><a href="/workspace.html" class="ghost-button" title="共有ワークスペース（試作）">共有ワークスペース / STUB</a></template>
+      <button class="ghost-button" id="secret-toggle" type="button" aria-pressed="false" title="アビスを呼ぶ。履歴・記憶・ログを残さない創作用モード（PC内のモデルだけ・文字だけ）">シークレット</button>
+      <button class="ghost-button" id="standby-button" type="button" title="待機する。名前を呼ぶと起きる">待機</button>
+      <button class="icon-button" id="settings-button" type="button" aria-label="設定を開く">⚙</button>
+    </nav>
+  </header>
+  <main>
+    <section class="core-panel" aria-label="AIの状態">
+      <canvas id="voice-visualizer" aria-hidden="true"></canvas>
+      <div class="core-caption">
+        <p class="core-role" id="core-class">暮らしの補佐</p>
+        <h1 id="core-name">JARVIS</h1>
+        <p class="core-agent" id="core-agent" hidden><span class="core-agent-line" aria-hidden="true"></span><span id="core-agent-glyph"></span><b id="core-agent-name"></b><span id="core-agent-role"></span></p><p id="core-description">家と一日を整え、次の一手を先回りする。</p>
+        <div class="state-line"><span class="state-tag"><i></i><span id="core-state">STANDBY</span></span><span id="footer-engine">接続状態を確認しています</span></div>
+      </div>
+      <aside class="brief-card" id="brief-card" hidden aria-live="polite"><h2 id="brief-title">いまの状況</h2><dl id="brief-items"></dl></aside>
+      <div class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="persona-rail mode-list" id="persona-rail" role="group" aria-label="AIを選ぶ"></div>
+      <div class="core-meta"><span id="personality">冷静・簡潔・乾いたユーモア</span><button id="voice-preview" type="button" title="このAIの声を試聴">落ち着いた低めの声 ▷</button></div>
+    </section>
+    <section class="chat-panel">
+      <div class="chat-heading"><h2>対話 <span id="message-count">0</span></h2><button id="clear-chat" class="text-button" type="button">新しい会話</button></div>
+      <div id="messages" role="log" aria-label="会話履歴" aria-live="polite"></div>
+      <div id="suggestions" class="suggestions"></div>
+      <div class="composer-wrap">
+        <p id="notice" role="status"></p>
+        <form id="chat-form">
+          <div id="attachment" class="attachment" hidden></div>
+          <label class="sr-only" for="prompt">メッセージ</label><textarea id="prompt" rows="2" maxlength="6000" placeholder="何から始めましょう、マスター。"></textarea>
+          <div class="composer-actions">
+            <button type="button" id="mic-button" class="mic-button" title="声で話す">● <span>声で話す</span></button>
+            <button type="button" id="attach-button" class="ghost-button" title="画像を見せる（PC内のモデルが読む）。スクリーンショットは Ctrl+V でそのまま貼れます。4枚まで">画像</button><input type="file" id="attach-file" accept="image/*" multiple hidden>
+            <label class="toggle" id="multi-toggle" hidden title="配下のエージェント全員の意見を集めて、ラファエルがまとめる"><input id="multi-mode" type="checkbox"> 合議</label>
+            <span class="keyhint">Enter 送信 · Ctrl+Enter 改行</span>
+            <button type="submit" id="send-button" aria-label="送信">↑</button><button type="button" id="stop-button" hidden>停止</button>
+          </div>
+        </form>
+        <div class="engine-bar">
+          <label for="engine" class="sr-only">思考エンジン</label><select id="engine" title="思考エンジン"><option value="auto">自動（まずPC内）</option><option value="local">PC内のAIだけ</option><option value="codex">Codex（ChatGPT契約内）</option><option value="claude">Claude Code（契約内）</option></select>
+          <span id="local-model-block" class="model-pick"><label for="local-model"><span id="local-model-who">ジャービス</span>のモデル</label><select id="local-model" title="このAIが使うPC内のモデル"><option value="">モデルは自動</option></select></span>
+          <button type="button" id="dots-button" class="text-button" title="ChatGPT側のキャラクター（Dots）の会話を開く">Dotsで開く</button>
+          <span class="engine-toggles"><label><input id="realtime-mode" type="checkbox" checked> 連続会話</label><label><input id="auto-speak" type="checkbox" checked> 読み上げ</label><button id="stop-speech" class="text-button" type="button">声を止める</button></span>
+        </div>
+        <p id="engine-note" class="muted"></p><p id="model-policy" class="muted" hidden></p>
+      </div>
+    </section>
+  </main>
+</div>
+<div id="standby" class="standby" hidden><div class="standby-inner"><time id="standby-clock">--:--</time><p id="standby-date"></p><p id="standby-weather"></p><p class="standby-hint" id="standby-hint">名前を呼ぶと起きます</p><p class="standby-names" id="standby-names"></p><button type="button" id="standby-wake" class="ghost-button">画面を押して起こす</button></div></div>
+<dialog id="settings"><form method="dialog"><div class="dialog-heading"><h2>設定</h2><button class="icon-button" aria-label="設定を閉じる">×</button></div></form>
+  <h3>マスター情報</h3><p>新しい会話でも覚えておいてほしいことを、この端末に保存します。</p><label for="memory-profile">呼び方・好み・目標</label><textarea id="memory-profile" maxlength="4000" rows="5" placeholder="例：回答は簡潔に。現在の目標は…。"></textarea><p class="muted">PC内のAIだけで話すときは外へ出ません。CodexやClaude Codeへ回したときは、回答のためにその提供元へ送られます。シークレットモードでは使いません。</p>
+  <hr><h3>呼びかけと待機</h3><label><input type="checkbox" id="require-name"> 名前で呼んだときだけ応答する（最後のやり取りから3分間は名前不要）</label><p class="muted">「エデン」または各AIの名前で呼びかけます。カーディナル・しおん・アルテミス・カレッタの名前を呼ぶと、ラファエルがそのエージェントを従えて応えます。テレビの音声に反応してしまう場合に有効です。</p><label for="idle-standby">会話が途切れたら待機に戻る</label><select id="idle-standby"><option value="0">戻らない</option><option value="3">3分後</option><option value="10">10分後</option><option value="30">30分後</option></select><label><input type="checkbox" id="wake-brief" checked> 起こしたとき、そのAIの担当情報をひとこと報告する</label><label><input type="checkbox" id="local-stt"> 音声認識をPC内で行う（対応ブラウザのみ・試験的）</label><p class="muted" id="local-stt-note">通常はブラウザの音声認識を使い、ブラウザによっては音声が認識サービスへ送られます。シークレットモード（アビス）ではマイクを使いません。</p>
+  <hr><h3>回線とクラウドAI</h3><label><input type="checkbox" id="offline-mode"> オフラインモード（クラウドAI・外部の情報取得を使わない）</label><p class="muted" id="offline-note">回線が切れたときは自動でオフライン動作になります。天気・相場・ニュースは前回の値を表示します。</p><label for="cloud-choice">自動で調べものをするときのクラウドAI</label><select id="cloud-choice"><option value="codex">Codex（ChatGPT契約）を先に</option><option value="claude">Claude Code（契約）を先に</option></select><p class="muted">どちらも今の契約の利用枠の中だけで動きます。従量課金のAPIキーは渡さず、上限に達したら止まります（追加購入はしません）。</p>
+  <h3>Dots（ChatGPT側のキャラクター）</h3><p class="muted">Dotsには外から話しかける公開の入口が無いため、E.D.E.N.からは会話ページを開く形で使います。AIごとに会話のURLを登録できます。</p><label for="dots-url">いま選んでいるAIのDots会話URL</label><input id="dots-url" type="url" maxlength="300" placeholder="https://chatgpt.com/c/…" autocomplete="off"><p class="muted" id="dots-status"></p>
+  <hr><h3>音声</h3><p>Kokoroニューラル音声をPC内で生成します。</p><label for="voice-select">読み上げ音声</label><select id="voice-select"></select><p id="voice-note" class="muted"></p><label for="speech-rate">話す速さ</label><select id="speech-rate"><option value="1">標準</option><option value="1.15">少し速い</option><option value="1.3">速い</option><option value="1.5">とても速い</option></select><button id="test-voice" class="primary-button" type="button">この声を試す ▷</button>
+  <hr><h3>連続会話</h3><p>起動すると自動で会話を始めます。読み上げ中も聞き取りを続けるので、話しかければ割り込めます（「ストップ」「待って」だけなら停止のみ）。</p><label for="noise-gate">周囲の音（テレビなど）の除外</label><select id="noise-gate"><option value="low">弱め（小声でも反応）</option><option value="normal">標準</option><option value="strict">強め（テレビが大きい部屋向け）</option></select><p class="muted">直近15秒の部屋の音量より、はっきり大きい声だけを受け付けます。作品の声優音声の複製ではありません。</p>
+</dialog>
+<dialog id="clear-dialog"><h2>新しい会話を始めますか？</h2><p>このブラウザに保存された対話ログを削除します。</p><div class="dialog-buttons"><button id="cancel-clear" type="button">戻る</button><button id="confirm-clear" class="primary-button" type="button">削除して始める</button></div></dialog>
+<dialog id="secret-dialog"><h2>シークレットモード — アビス</h2><p>創作の研究のための、何も残さないモードです。始めると、アビスが応えます。</p><ul><li>会話と生成物は、この画面のメモリにだけ置き、終了すると消えます</li><li>記憶・共有脳・ログには書きません。予定やマスター情報も渡しません</li><li>PC内でいちばん創作に向くモデル（標準は最新のQwen）だけで動き、クラウドAIへは送りません</li><li>アビスは文字だけで応えます。声もマイクも使いません</li><li>終了時にモデルをメモリから降ろします</li></ul><p class="muted">今の通常の会話は、終了すると元に戻ります。</p><div class="dialog-buttons"><button id="secret-cancel" type="button">戻る</button><button id="secret-start" class="primary-button" type="button">シークレットを始める</button></div></dialog>
+</body></html>

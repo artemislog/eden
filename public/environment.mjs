@@ -1,0 +1,10 @@
+import {connections} from './integrations.mjs';
+export const environmentUrl=connections.connection3;
+export function environmentSummary(value){
+ if(!Array.isArray(value?.sensors))return null;
+ const time=v=>{if(typeof v!=='string'||v.length>80)return null;const d=new Date(v);return Number.isFinite(d.getTime())?d.toISOString():null;};
+ const number=v=>typeof v==='number'&&Number.isFinite(v)?v:null;
+ const point=p=>({time:time(p?.time),temperature:number(p?.temperature),humidity:number(p?.humidity),illumination:number(p?.illumination)});
+ return {source:'OmniEnvironment / Googleスプレッドシート',generatedAt:time(value.generatedAt),from:time(value.from),to:time(value.to),sensors:value.sensors.slice(0,10).map(s=>({name:typeof s?.name==='string'?s.name.slice(0,80):'',latest:s?.latest?point(s.latest):null,count:Number.isSafeInteger(s?.count)&&s.count>=0?s.count:0,error:typeof s?.error==='string'?s.error.slice(0,300):null,points:(Array.isArray(s?.points)?s.points:[]).slice(-24).map(point).filter(p=>p.time)}))};
+}
+export function connectEnvironment(endpoint=environmentUrl){if(!endpoint)return Promise.reject(Error('環境監視の接続先が未設定です。自分の連携先を設定してください。'));const channel=crypto.randomUUID(),url=new URL(endpoint);url.searchParams.set('view','personal-ai-bridge');url.searchParams.set('origin',location.origin);url.searchParams.set('channel',channel);return new Promise((resolve,reject)=>{const popup=window.open(url.href,'eden-omni-environment','popup,width=520,height=640');if(!popup){reject(Error('ポップアップを許可して再接続してください。'));return;}let timer;const receive=event=>{const data=event.data;if(data?.source!=='omni-environment-personal-ai'||data.channel!==channel||!(event.origin==='https://script.google.com'||event.origin.endsWith('.googleusercontent.com')))return;cleanup();if(data.error)reject(Error(data.error));else{const summary=environmentSummary(data.result);summary?resolve(summary):reject(Error('環境データが不正です。'));}};function cleanup(){clearTimeout(timer);window.removeEventListener('message',receive);}window.addEventListener('message',receive);timer=setTimeout(()=>{cleanup();reject(Error('環境監視の接続がタイムアウトしました。Google認証後にもう一度接続してください。'));},90000);});}

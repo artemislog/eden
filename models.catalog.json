@@ -1,0 +1,18 @@
+{
+  "note": "E.D.E.N. のモデルカタログ。新しいモデルが出たら models に1行足すと、設定の「モデル」に出てワンクリックで取得できる。id は ollama.com/library のタグ名。クラウド課金モデル（名前に cloud を含むもの）は使えない。確認日 2026-11-13。",
+  "models": [
+    { "id": "qwen3.5:9b", "label": "Qwen 3.5 9B", "family": "Qwen", "sizeGB": 6.6, "use": "日常・高速（GPUに収まる）。画像入力に対応", "recommended": true },
+    { "id": "qwen3.8:27b", "label": "Qwen 3.8 27B", "family": "Qwen", "sizeGB": 18, "use": "最新のQwen上位。シークレットモード（創作研究）の既定。メモリ併用のため低速", "recommended": true },
+    { "id": "qwen3.6:27b", "label": "Qwen 3.6 27B", "family": "Qwen", "sizeGB": 18, "use": "Qwen上位の代替" },
+    { "id": "qwen3-vl:8b", "label": "Qwen 3 VL 8B", "family": "Qwen", "sizeGB": 6.2, "use": "画像を読む専用（書類・写真）" },
+    { "id": "gemma4:12b", "label": "Gemma 4 12B", "family": "Gemma", "sizeGB": 7.7, "use": "解析・記憶の整理", "recommended": true },
+    { "id": "gemma4:26b", "label": "Gemma 4 26B MoE", "family": "Gemma", "sizeGB": 18, "use": "対話の上位。ロード後は速い", "recommended": true },
+    { "id": "gemma4:31b", "label": "Gemma 4 31B", "family": "Gemma", "sizeGB": 19, "use": "最高密度。低速のため手動選択向け" },
+    { "id": "gemma4:e4b", "label": "Gemma 4 E4B", "family": "Gemma", "sizeGB": 6.6, "use": "軽量・画像入力に対応" },
+    { "id": "gpt-oss:20b", "label": "gpt-oss 20B", "family": "OpenAI (open weights)", "sizeGB": 14, "use": "推論・ツール利用" },
+    { "id": "mimo-v2.6:9b", "label": "MiMo v2.6 9B", "family": "Xiaomi", "sizeGB": 6.6, "use": "コード・エージェント。画像入力に対応" },
+    { "id": "granite4.2:8b", "label": "Granite 4.2 8B", "family": "IBM", "sizeGB": 5.3, "use": "軽量・業務文書" },
+    { "id": "bge-m3:latest", "label": "BGE-M3（埋め込み）", "family": "Embedding", "sizeGB": 1.2, "use": "多言語の埋め込み（検索用。会話には使わない）" },
+    { "id": "gemma3:4b", "label": "Gemma 3 4B", "family": "Gemma", "sizeGB": 3.3, "use": "最速の予備" }
+  ]
+}

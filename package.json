@@ -1,0 +1,15 @@
+{
+    "name":  "eden-personal-ai",
+    "version":  "3.2.0",
+    "private":  true,
+    "type":  "module",
+    "scripts":  {
+                    "start":  "node server.mjs",
+                    "test":  "node --test test/*.test.mjs",
+                    "check":  "node --check server.mjs \u0026\u0026 node --check services.mjs \u0026\u0026 node --check public/app.js \u0026\u0026 node --check public/dashboard.mjs \u0026\u0026 node --check public/commands.mjs \u0026\u0026 node --check public/core.mjs \u0026\u0026 node --check public/studio-ui.mjs \u0026\u0026 node --check public/models-ui.mjs \u0026\u0026 node --check studio.mjs \u0026\u0026 node --check webref.mjs \u0026\u0026 node --check manga.mjs \u0026\u0026 node --check comfy.mjs \u0026\u0026 node --check manga-graphs.mjs \u0026\u0026 node --check public/manga-ui.mjs \u0026\u0026 node --check public/manga-layout.mjs \u0026\u0026node --check models.mjs \u0026\u0026 node --check engines.mjs \u0026\u0026 node --check brief.mjs \u0026\u0026 node --check personas.mjs \u0026\u0026 node --check memory.mjs"
+                },
+    "engines":  {
+                    "node":  "\u003e=22"
+                },
+    "license":  "MIT"
+}
