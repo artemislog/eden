@@ -1,18 +1,19 @@
 <!doctype html>
 <html lang="ja" data-mode="jarvis">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#04070e"><title>E.D.E.N. — JARVIS</title><meta name="description" content="Executive Dashboard &amp; Environment Network。ジャービス・ラファエル・シエルと、ラファエルが従えるエージェントたち。PC内で動く専用AI環境。"><link rel="icon" href="/favicon.svg"><link rel="stylesheet" href="/style.css"><script src="/app.js" type="module"></script></head>
-<body class="booting"><nav aria-label="個人用会話"><a href="/companions.html">シエルの会話ルーム — 人格と資料を設定</a></nav>
-<link rel="stylesheet" href="/music.css">
+<body class="booting">
+<link rel="stylesheet" href="/music.css"><link rel="stylesheet" href="/companions.css">
 <div class="shell">
   <header class="topbar">
     <a class="brand" href="/" aria-label="E.D.E.N. ホーム"><span class="brand-word">E.D.E.N.</span><small>Executive Dashboard &amp; Environment Network</small></a>
     <div class="topbar-status">
-      <span class="chip" id="secre利用者p" hidden>シークレット中 · 記録なし</span>
-      <span class="chip" id="ne利用者p" hidden>オフライン</span>
+      <span class="chip" id="secret-chip" hidden>シークレット中 · 記録なし</span>
+      <span class="chip" id="net-chip" hidden>オフライン</span>
       <span class="connection"><i id="connection-dot"></i><span id="connection-label">接続を確認中</span></span>
       <time id="clock"></time>
     </div>
     <nav class="topbar-actions" aria-label="操作">
+      <button class="ghost-button" id="companions-button" type="button">配下AIを設定</button>
       <template data-eden-workspace-entry><a href="/workspace.html" class="ghost-button" title="共有ワークスペース（試作）">共有ワークスペース / STUB</a></template>
       <button class="ghost-button" id="secret-toggle" type="button" aria-pressed="false" title="アビスを呼ぶ。履歴・記憶・ログを残さない創作用モード（PC内のモデルだけ・文字だけ）">シークレット</button>
       <button class="ghost-button" id="standby-button" type="button" title="待機する。名前を呼ぶと起きる">待機</button>
@@ -64,7 +65,7 @@
 <div id="standby" class="standby" hidden><div class="standby-inner"><time id="standby-clock">--:--</time><p id="standby-date"></p><p id="standby-weather"></p><p class="standby-hint" id="standby-hint">名前を呼ぶと起きます</p><p class="standby-names" id="standby-names"></p><button type="button" id="standby-wake" class="ghost-button">画面を押して起こす</button></div></div>
 <dialog id="settings"><form method="dialog"><div class="dialog-heading"><h2>設定</h2><button class="icon-button" aria-label="設定を閉じる">×</button></div></form>
   <h3>マスター情報</h3><p>新しい会話でも覚えておいてほしいことを、この端末に保存します。</p><label for="memory-profile">呼び方・好み・目標</label><textarea id="memory-profile" maxlength="4000" rows="5" placeholder="例：回答は簡潔に。現在の目標は…。"></textarea><p class="muted">PC内のAIだけで話すときは外へ出ません。CodexやClaude Codeへ回したときは、回答のためにその提供元へ送られます。シークレットモードでは使いません。</p>
-  <hr><h3>呼びかけと待機</h3><label><input type="checkbox" id="require-name"> 名前で呼んだときだけ応答する（最後のやり取りから3分間は名前不要）</label><p class="muted">「エデン」または各AIの名前で呼びかけます。カーディナル・しおん・アルテミス・カレッタの名前を呼ぶと、ラファエルがそのエージェントを従えて応えます。テレビの音声に反応してしまう場合に有効です。</p><label for="idle-standby">会話が途切れたら待機に戻る</label><select id="idle-standby"><option value="0">戻らない</option><option value="3">3分後</option><option value="10">10分後</option><option value="30">30分後</option></select><label><input type="checkbox" id="wake-brief" checked> 起こしたとき、そのAIの担当情報をひとこと報告する</label><label><input type="checkbox" id="local-stt"> 音声認識をPC内で行う（対応ブラウザのみ・試験的）</label><p class="muted" id="local-stt-note">通常はブラウザの音声認識を使い、ブラウザによっては音声が認識サービスへ送られます。シークレットモード（アビス）ではマイクを使いません。</p>
+  <hr><h3>呼びかけと待機</h3><label><input type="checkbox" id="require-name"> 名前で呼んだときだけ応答する（最後のやり取りから3分間は名前不要）</label><p class="muted">「エデン」または各AIの名前で呼びかけます。標準の配下AIはプランナー・パートナー・ライター・チューターです。配下AIの名前・特性・資料は「配下AIを設定」から変更できます。テレビの音声に反応してしまう場合に有効です。</p><label for="idle-standby">会話が途切れたら待機に戻る</label><select id="idle-standby"><option value="0">戻らない</option><option value="3">3分後</option><option value="10">10分後</option><option value="30">30分後</option></select><label><input type="checkbox" id="wake-brief" checked> 起こしたとき、そのAIの担当情報をひとこと報告する</label><label><input type="checkbox" id="local-stt"> 音声認識をPC内で行う（対応ブラウザのみ・試験的）</label><p class="muted" id="local-stt-note">通常はブラウザの音声認識を使い、ブラウザによっては音声が認識サービスへ送られます。シークレットモード（アビス）ではマイクを使いません。</p>
   <hr><h3>回線とクラウドAI</h3><label><input type="checkbox" id="offline-mode"> オフラインモード（クラウドAI・外部の情報取得を使わない）</label><p class="muted" id="offline-note">回線が切れたときは自動でオフライン動作になります。天気・相場・ニュースは前回の値を表示します。</p><label for="cloud-choice">自動で調べものをするときのクラウドAI</label><select id="cloud-choice"><option value="codex">Codex（ChatGPT契約）を先に</option><option value="claude">Claude Code（契約）を先に</option></select><p class="muted">どちらも今の契約の利用枠の中だけで動きます。従量課金のAPIキーは渡さず、上限に達したら止まります（追加購入はしません）。</p>
   <h3>Dots（ChatGPT側のキャラクター）</h3><p class="muted">Dotsには外から話しかける公開の入口が無いため、E.D.E.N.からは会話ページを開く形で使います。AIごとに会話のURLを登録できます。</p><label for="dots-url">いま選んでいるAIのDots会話URL</label><input id="dots-url" type="url" maxlength="300" placeholder="https://chatgpt.com/c/…" autocomplete="off"><p class="muted" id="dots-status"></p>
   <hr><h3>音声</h3><p>Kokoroニューラル音声をPC内で生成します。</p><label for="voice-select">読み上げ音声</label><select id="voice-select"></select><p id="voice-note" class="muted"></p><label for="speech-rate">話す速さ</label><select id="speech-rate"><option value="1">標準</option><option value="1.15">少し速い</option><option value="1.3">速い</option><option value="1.5">とても速い</option></select><button id="test-voice" class="primary-button" type="button">この声を試す ▷</button>
@@ -72,4 +73,5 @@
 </dialog>
 <dialog id="clear-dialog"><h2>新しい会話を始めますか？</h2><p>このブラウザに保存された対話ログを削除します。</p><div class="dialog-buttons"><button id="cancel-clear" type="button">戻る</button><button id="confirm-clear" class="primary-button" type="button">削除して始める</button></div></dialog>
 <dialog id="secret-dialog"><h2>シークレットモード — アビス</h2><p>創作の研究のための、何も残さないモードです。始めると、アビスが応えます。</p><ul><li>会話と生成物は、この画面のメモリにだけ置き、終了すると消えます</li><li>記憶・共有脳・ログには書きません。予定やマスター情報も渡しません</li><li>PC内でいちばん創作に向くモデル（標準は最新のQwen）だけで動き、クラウドAIへは送りません</li><li>アビスは文字だけで応えます。声もマイクも使いません</li><li>終了時にモデルをメモリから降ろします</li></ul><p class="muted">今の通常の会話は、終了すると元に戻ります。</p><div class="dialog-buttons"><button id="secret-cancel" type="button">戻る</button><button id="secret-start" class="primary-button" type="button">シークレットを始める</button></div></dialog>
+<dialog id="companions-dialog" class="companions-dialog"><div class="dialog-heading"><h2>配下AI</h2><button id="companions-close" class="icon-button" type="button" aria-label="元の会話へ戻る">×</button></div><div id="companions-host"></div></dialog>
 </body></html>

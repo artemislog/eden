@@ -333,11 +333,17 @@ async function cloudChat(body, signal, first='codex') {
 }
 // v2.1: エージェントへの委任。エージェントが報告を書き（声に出さない・画面に出す）、ラファエルがそれを受けて結論を伝える。
 // 既定では両者とも同じモデルなので、入れ替えは起きない（エージェントごとに別のモデルを割り当てることもできる）。
+async function configuredAgentReport(id,question,model,signal){
+  const state=await companions.operation({action:'state'}),profile=state.personas.find(p=>p.id===id);
+  if(!profile||profile.supervisor!=='raphael')throw Error('この配下AIはラファエルに所属していません。配下AIの設定を確認してください。');
+  const answer=await companions.operation({action:'chat',id,message:question,defaultModel:model||await resolveModel('',id)},signal);
+  return {text:answer.answer,model:answer.model};
+}
 async function agentChat(body, signal, emit) {
   const id = body.agent, meta = personaMeta[id];
   // 報告は書かれていくそばから画面に出す（声には出さない）。
   emit?.({type:'agentStart', persona:id});
-  const report = await localChat({...body, mode:id, model:'', agent:undefined, engine:'local', secret:false, multi:false, duty:true, predict:1100}, signal, emit?t=>emit({type:'agentDelta',text:t}):undefined);
+  const report = await configuredAgentReport(id,body.messages.at(-1).content,'',signal);
   const text = report.text.trim();
   emit?.({type:'agent', persona:id, text, model:report.model});
   if (signal.aborted) throw new Error('応答を停止しました。');
@@ -351,7 +357,7 @@ async function councilChat(body, signal, emit) {
   const model = await resolveModel(body.model, 'council'), notes = [];
   for (const id of members) {
     if (signal.aborted) throw new Error('応答を停止しました。');
-    const opinion = await localChat({...body, mode:id, model, engine:'local', secret:false, multi:false, predict:260, messages:[...body.messages.slice(-5,-1), {role:'user',content:`${question}\n（合議です。あなたの立場からの意見を、理由を添えて3文以内で。挨拶や前置きは不要）`}]}, signal).catch(e=>{if(signal.aborted)throw e;return null;});
+    const opinion = await configuredAgentReport(id,question,model,signal).catch(e=>{if(signal.aborted)throw e;return null;});
     if (!opinion?.text) continue;
     notes.push(`${personaMeta[id].jp}: ${opinion.text.trim()}`);
     emit?.({type:'council', persona:id, text:opinion.text.trim()});
@@ -433,7 +439,7 @@ function json(res,status,data) {res.writeHead(status,{'Content-Type':'applicatio
 let busy = false;
 const handleWorkspace = workspaceHandler(() => port);
 const companions = createCompanions({ directory: join(root, 'data', 'companions') });
-for (const [file,mime] of [['integrations.mjs','text/javascript; charset=utf-8'],['companions.html','text/html; charset=utf-8'],['companions.mjs','text/javascript; charset=utf-8'],['companions.css','text/css; charset=utf-8']]) files.set('/'+file,[file,mime]);
+for (const [file,mime] of [['companion-panel.mjs','text/javascript; charset=utf-8'],['companion-page.mjs','text/javascript; charset=utf-8'],['integrations.mjs','text/javascript; charset=utf-8'],['companions.html','text/html; charset=utf-8'],['companions.mjs','text/javascript; charset=utf-8'],['companions.css','text/css; charset=utf-8']]) files.set('/'+file,[file,mime]);
 export const server = http.createServer(async(req,res)=>{
   res.setHeader('Cache-Control','no-store');
   res.setHeader('X-Content-Type-Options','nosniff');

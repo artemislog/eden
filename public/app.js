@@ -1,3 +1,4 @@
+import {initCompanionPanel} from './companion-panel.mjs';
 // E.D.E.N. v2.1 — 画面の本体。表に立つ3人（ジャービス・ラファエル・シエル）の切替、ラファエルが従えるエージェント
 // （カーディナル・しおん・アルテミス・カレッタ。声は出さず、報告を画面に出す）、シークレットモード＝アビス（文字だけ・記録なし）、
 // 連続会話（割り込み・周囲の音の除外）、待機と呼びかけ起動、合議、画像の添付、回線の状態。音声まわりは v1.7 までの調整を引き継いでいる。
@@ -19,6 +20,7 @@ import { removePlaybackEcho } from './echo-filter.mjs';
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 const storageKey = 'eden-public-v1';
+let companionPanel;
 let voiceTuner = null, dashboard, studio, manga, followLatest = true, micStream, micAnalyser, micFrequency, cancelPlayback;
 let saved = {}; try { saved = JSON.parse(localStorage.getItem(storageKey) || '{}') || {}; } catch {}
 const cleanHistory = list => Array.isArray(list) ? list.filter(m => m && ['user', 'assistant'].includes(m.role) && typeof m.content === 'string' && m.content.length <= 12000).slice(-100) : [];
@@ -233,13 +235,14 @@ function buildRail() {
   const button = (id, kind) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'mode' + (kind ? ' ' + kind : ''); b.dataset.mode = id; b.style.setProperty('--speaker', modes[id].color.join(',')); b.title = kind ? `${modes[id].jp} — ${modes[id].role}（ラファエルの配下・声なし）` : `${modes[id].jp} — ${modes[id].role}`; const g = document.createElement('span'); g.className = 'mode-icon'; g.textContent = modes[id].glyph; const n = document.createElement('b'); n.textContent = kind ? modes[id].name.split(' ')[0] : modes[id].name; b.append(g, n); b.onclick = () => pickPersona(id); return b; };
   const group = document.createElement('div'); group.className = 'agent-group'; group.setAttribute('role', 'group'); group.setAttribute('aria-label', 'ラファエルの配下のエージェント');
   const tag = document.createElement('span'); tag.className = 'agent-group-label'; tag.textContent = 'ラファエルの配下'; group.append(tag, ...agents.map(id => button(id, 'agent')));
-  $('persona-rail').replaceChildren(...allowed.map(id => button(id, '')), ...(agents.length ? [group] : []));
+  $('persona-rail').replaceChildren(...allowed.map(id => button(id, ''))); companionPanel?.renderRail();
   $('standby-names').textContent = allowed.map(id => modes[id].jp).join('　') + (agents.length ? `\n${agents.map(id => modes[id].jp).join('　')}（ラファエルが応えます）` : '');
 }
 // ---- ラファエルの配下のエージェント ----
 function refreshView() { paint(); render(); engineNote(); drawModelChoice(); refreshDots(); hideBrief(); dashboard?.modeChanged(); studio?.modeChanged(); }
 function callAgent(id, announce = true) {
   if (busy || secret || !agents.includes(id)) return;
+  if(companionPanel){companionPanel.open(id);return;}
   if (mode !== 'raphael') switchMode('raphael', false, id); else { stopSpeech(); agent = id; refreshView(); }
   const a = modes[id]; notice(`ラファエルが${a.jp}を従えました。報告は画面に出て、結論はラファエルが伝えます。`);
   if (!announce) return;
@@ -255,7 +258,7 @@ function switchMode(next, announce = true, withAgent = null) {
   if (!modes[next] || !allowed.includes(next) || busy) return; clearTimeout(recognitionTimer); recognitionFinal = ''; recognition?.abort(); stopSpeech(); mode = next; agent = next === 'raphael' && agents.includes(withAgent) ? withAgent : null; const p = modes[mode];
   document.body.classList.remove('mode-transition'); void document.body.offsetWidth; document.body.classList.add('mode-transition'); setTimeout(() => document.body.classList.remove('mode-transition'), 900);
   paint(); applyRecognitionLanguage(); drawModelChoice(); $('multi-mode').checked = false; populateVoices(); render(); engineNote(); refreshDots(); hideBrief();
-  dashboard?.modeChanged(); studio?.modeChanged();
+  dashboard?.modeChanged(); studio?.modeChanged(); companionPanel?.renderRail();
   if (token && !secret) api('warm', { mode }).catch(() => {});
   if (announce) { notice(`${p.jp}に切り替えました。会話の続きから話せます。`); if ($('auto-speak').checked) speak(p.greeting, mode, resumeAfterSpeech); else if (realtimeActive) startListening(); }
 }
@@ -285,7 +288,7 @@ function engineNote() {
   persist();
 }
 function applyNetwork(network) {
-  offline = !!network?.offline; $('ne利用者p').hidden = !offline; $('ne利用者p').textContent = network?.forced ? 'オフライン（手動）' : 'オフライン'; $('offline-mode').checked = !!network?.forced; document.body.classList.toggle('offline', offline);
+  offline = !!network?.offline; $('net-chip').hidden = !offline; $('net-chip').textContent = network?.forced ? 'オフライン（手動）' : 'オフライン'; $('offline-mode').checked = !!network?.forced; document.body.classList.toggle('offline', offline);
   $('offline-note').textContent = offline ? (network?.forced ? 'オフラインモード中です。PC内のAI・声・創作スタジオだけを使い、天気・相場・ニュースは前回の値を表示します。' : '回線が見つからないため、自動でオフライン動作になっています。') : '回線が切れたときは自動でオフライン動作になります。天気・相場・ニュースは前回の値を表示します。';
   engineNote();
 }
@@ -413,7 +416,7 @@ $('chat-form').addEventListener('drop', event => { const files = pastedImages(ev
 
 // ---- マイク ----
 function updateMicButton() { document.body.classList.toggle('listening', listening); const label = $('mic-button').querySelector('span'); $('mic-button').classList.toggle('listening', listening || realtimeActive); label.textContent = realtimeActive ? (listening ? '会話中 · 押して終了' : '準備中') : (listening ? '聞き取り停止' : $('realtime-mode').checked ? '声で話す' : '音声入力'); }
-function startListening() { if (!recognition || !realtimeActive || listening) return; clearTimeout(recognitionTimer); recognitionFinal = ''; if (!aiActive() && !standby) $('prompt').value = ''; try { recognition.start(); } catch { recognitionTimer = setTimeout(startListening, 500); } }
+function startListening() { if ($('companions-dialog')?.open) return; if (!recognition || !realtimeActive || listening) return; clearTimeout(recognitionTimer); recognitionFinal = ''; if (!aiActive() && !standby) $('prompt').value = ''; try { recognition.start(); } catch { recognitionTimer = setTimeout(startListening, 500); } }
 function stopRealtime(message = '連続会話を終了しました。') { realtimeActive = false; clearInterval(gateTimer); gateTimer = null; gateAnalyser = null; micStream?.getTracks().forEach(t => t.stop()); micStream = null; micAnalyser = null; clearTimeout(recognitionTimer); recognitionFinal = ''; recognition?.abort(); listening = false; updateMicButton(); if (!busy) setState('STANDBY'); notice(message); }
 async function monitorMicrophone() {
   if (micStream || !navigator.mediaDevices?.getUserMedia) return;
@@ -520,13 +523,13 @@ setInterval(() => {
 async function startSecret() {
   // シークレットモード＝アビス。文字だけで応え、声もマイクも使わない。
   $('secret-dialog').close(); if (busy || secret) return; stopSpeech(); secretResume = realtimeActive; if (realtimeActive) stopRealtime('');
-  normalHistory = history; history = []; secret = true; document.body.classList.add('secret'); $('secre利用者p').hidden = false; $('secret-toggle').setAttribute('aria-pressed', 'true'); $('secret-toggle').textContent = 'シークレット終了'; $('engine').value = 'auto'; clearAttachment(); diagnosticsLog.length = 0;
+  normalHistory = history; history = []; secret = true; document.body.classList.add('secret'); $('secret-chip').hidden = false; $('secret-toggle').setAttribute('aria-pressed', 'true'); $('secret-toggle').textContent = 'シークレット終了'; $('engine').value = 'auto'; clearAttachment(); diagnosticsLog.length = 0;
   // v3.0: シークレットは創作専用。開くのは創作の画面（漫画・小説と挿絵・動画）。アビスとの相談は「対話」で続けられる。
   paint(); render(); drawModelChoice(); engineNote(); studio?.secretChanged(true); manga?.secretChanged(true); dashboard?.show('studio'); studio?.open('comic'); notice('アビスが起きました。創作の画面です（漫画・小説と挿絵・動画）。ここから先は何も保存しません。相談は「対話」へ。');
 }
 async function endSecret(silent = false) {
   if (!secret) return; controller?.abort(); stopSpeech(); secret = false; history = normalHistory || []; normalHistory = null; partialReply = ''; $('prompt').value = ''; clearAttachment();
-  document.body.classList.remove('secret'); $('secre利用者p').hidden = true; $('secret-toggle').setAttribute('aria-pressed', 'false'); $('secret-toggle').textContent = 'シークレット'; studio?.secretChanged(false); manga?.secretChanged(false);
+  document.body.classList.remove('secret'); $('secret-chip').hidden = true; $('secret-toggle').setAttribute('aria-pressed', 'false'); $('secret-toggle').textContent = 'シークレット'; studio?.secretChanged(false); manga?.secretChanged(false);
   paint(); render(); drawModelChoice(); engineNote();
   try { const r = await api('secretEnd'); if (!silent) notice(`アビスが沈みました。会話と生成物を消し、モデルをメモリから降ろしました${r.removed ? `（生成物 ${r.removed}件）` : ''}。`); } catch { if (!silent) notice('シークレットを終了し、この画面の会話を消しました。'); }
   if (secretResume && !silent) { secretResume = false; beginRealtime(true); }
@@ -606,6 +609,7 @@ $('messages').addEventListener('scroll', () => { const m = $('messages'); follow
 for (const type of ['pointerdown', 'keydown']) document.addEventListener(type, () => { lastUserAt = performance.now(); if (audioContext?.state === 'suspended') audioContext.resume().catch(() => {}); }, { passive: true });
 function armStartOnGesture() { const start = e => { if (e.target.closest?.('#mic-button,dialog')) return; document.removeEventListener('pointerdown', start); document.removeEventListener('keydown', start); if (!realtimeActive) beginRealtime(); }; document.addEventListener('pointerdown', start); document.addEventListener('keydown', start); }
 
+companionPanel=initCompanionPanel({getMode:()=>mode,isSecret:()=>secret,onOpen:()=>{clearTimeout(recognitionTimer);recognitionFinal='';recognition?.abort();stopSpeech();},onClose:()=>{if(realtimeActive)startListening();}});
 buildRail(); paint(); switchMode(mode, false, agent); engineNote(); setupMic(); refreshDots();
 setTimeout(() => document.body.classList.remove('booting'), 2600);
 status().then(() => { prepareLocalStt(); return api('devJob'); }).then(d => { if (d?.job?.status === 'running') watchDevJob(); }).catch(() => {});

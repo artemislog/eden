@@ -53,13 +53,13 @@ test('Raphael delegates to the agent that was named or that owns the topic, and 
   assert.equal(delegateTo(ask('プロジェクトの商品紹介文を考えて', { secret: true })), null);
 });
 test('each AI wakes by its own name, including speech-recognition spellings', () => {
-  for (const [heard, id] of [['カーディナル', 'cardinal'], ['カージナル、おはよう', 'cardinal'], ['しおんちゃん', 'shion'], ['シオン', 'shion'], ['アルテミス', 'artemis'], ['ねえアビス', 'abyss'], ['カレッタデウス', 'caretta'], ['Caretta Deus', 'caretta'], ['ジャービス', 'jarvis']]) assert.equal(matchWake(heard)?.id, id, heard);
+  for (const [heard, id] of [['プランナー', 'cardinal'], ['プランナー、おはよう', 'cardinal'], ['パートナー', 'shion'], ['partner', 'shion'], ['ライター', 'artemis'], ['ねえアビス', 'abyss'], ['チューター', 'caretta'], ['Tutor', 'caretta'], ['ジャービス', 'jarvis']]) assert.equal(matchWake(heard)?.id, id, heard);
   assert.equal(matchWake('今日の天気は'), null);
-  assert.deepEqual(parseCommand('カーディナル、今日の予定は？'), { mode: 'cardinal', text: '今日の予定は？', tab: undefined, handled: false });
-  assert.equal(parseCommand('しおん').handled, true);
+  assert.deepEqual(parseCommand('プランナー、今日の予定は？'), { mode: 'cardinal', text: '今日の予定は？', tab: undefined, handled: false });
+  assert.equal(parseCommand('パートナー').handled, true);
   assert.equal(parseCommand('アビスについて教えて').mode, undefined);
   assert.equal(parseCommand('スタジオを開いて').tab, 'studio');
-  assert.equal(parseVoiceChange('しおんの声を少し高くして').mode, 'shion');
+  assert.equal(parseVoiceChange('パートナーの声を少し高くして').mode, 'shion');
 });
 test('secret mode is always local and never routed to cloud, brain or council', () => {
   assert.equal(validateInput(input({ secret: true })).secret, true); assert.equal(validateInput(input({ secret: true })).mode, 'abyss');
